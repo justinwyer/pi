@@ -1220,6 +1220,17 @@ export interface ExtensionAPI {
 	/** Get available slash commands in the current session. */
 	getCommands(): SlashCommandInfo[];
 
+	/**
+	 * Run a registered slash command. Returns true if a command matched and
+	 * executed; false if no command matched (caller may fall back to
+	 * sendUserMessage). Input must start with "/".
+	 *
+	 * Primary use case: browser-side terminal mirrors that receive slash
+	 * commands from user input and need to dispatch them to registered
+	 * extension command handlers rather than sending them as plain user turns.
+	 */
+	runCommand(text: string): Promise<boolean>;
+
 	// =========================================================================
 	// Model and Thinking Level
 	// =========================================================================
@@ -1481,6 +1492,7 @@ export interface ExtensionActions {
 	setActiveTools: SetActiveToolsHandler;
 	refreshTools: RefreshToolsHandler;
 	getCommands: GetCommandsHandler;
+	runCommand: (text: string) => Promise<boolean>;
 	setModel: SetModelHandler;
 	getThinkingLevel: GetThinkingLevelHandler;
 	setThinkingLevel: SetThinkingLevelHandler;

@@ -170,6 +170,7 @@ export function createExtensionRuntime(): ExtensionRuntime {
 		// registerTool() is valid during extension load; refresh is only needed post-bind.
 		refreshTools: () => {},
 		getCommands: notInitialized,
+		runCommand: notInitialized,
 		setModel: () => Promise.reject(new Error("Extension runtime not initialized")),
 		getThinkingLevel: notInitialized,
 		setThinkingLevel: notInitialized,
@@ -320,6 +321,20 @@ function createExtensionAPI(
 		getCommands() {
 			runtime.assertActive();
 			return runtime.getCommands();
+		},
+
+		/**
+		 * Run a registered slash command by its full text (including leading "/").
+		 * Returns true if a command matched and executed; false if no command
+		 * matched (caller may fall back to sendUserMessage).
+		 *
+		 * Typical use: browser-side mirrors that receive "/foo args" from user
+		 * input and want to route it to the registered command handler rather
+		 * than sending it as a plain user turn.
+		 */
+		runCommand(text: string) {
+			runtime.assertActive();
+			return runtime.runCommand(text);
 		},
 
 		setModel(model) {

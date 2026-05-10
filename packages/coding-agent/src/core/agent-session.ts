@@ -2191,6 +2191,10 @@ export class AgentSession {
 				setActiveTools: (toolNames) => this.setActiveToolsByName(toolNames),
 				refreshTools: () => this._refreshToolRegistry(),
 				getCommands,
+				runCommand: async (text: string) => {
+					if (!text.startsWith("/")) return false;
+					return this._tryExecuteExtensionCommand(text);
+				},
 				setModel: async (model) => {
 					if (!this.modelRegistry.hasConfiguredAuth(model)) return false;
 					await this.setModel(model);
