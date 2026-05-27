@@ -70,6 +70,22 @@ describe("parseArgs", () => {
 			const result = parseArgs(["-c"]);
 			expect(result.continue).toBe(true);
 		});
+
+		test("parses --continue with a name", () => {
+			const result = parseArgs(["--continue", "my-session"]);
+			expect(result.continue).toBe("my-session");
+		});
+
+		test("parses -c with a name", () => {
+			const result = parseArgs(["-c", "my-session"]);
+			expect(result.continue).toBe("my-session");
+		});
+
+		test("does not consume next flag as name", () => {
+			const result = parseArgs(["--continue", "--verbose"]);
+			expect(result.continue).toBe(true);
+			expect(result.verbose).toBe(true);
+		});
 	});
 
 	describe("--resume flag", () => {

@@ -153,18 +153,25 @@ async function resolveSessionPath(sessionArg: string, cwd: string, sessionDir?: 
 
 	// Try to match as session ID in current project first
 	const localSessions = await SessionManager.list(cwd, sessionDir);
-	const localMatches = localSessions.filter((s) => s.id.startsWith(sessionArg));
+	const localUuidMatches = localSessions.filter((s) => s.id.startsWith(sessionArg));
 
-	if (localMatches.length >= 1) {
-		return { type: "local", path: localMatches[0].path };
+	if (localUuidMatches.length >= 1) {
+		return { type: "local", path: localUuidMatches[0].path };
+	}
+
+	// Try to match by name in current project (most recently modified first)
+	const localNameMatches = localSessions.filter((s) => s.name === sessionArg);
+
+	if (localNameMatches.length >= 1) {
+		return { type: "local", path: localNameMatches[0].path };
 	}
 
 	// Try global search across all projects
 	const allSessions = await SessionManager.listAll();
-	const globalMatches = allSessions.filter((s) => s.id.startsWith(sessionArg));
+	const globalUuidMatches = allSessions.filter((s) => s.id.startsWith(sessionArg));
 
-	if (globalMatches.length >= 1) {
-		const match = globalMatches[0];
+	if (globalUuidMatches.length >= 1) {
+		const match = globalUuidMatches[0];
 		return { type: "global", path: match.path, cwd: match.cwd };
 	}
 
@@ -279,6 +286,18 @@ async function createSessionManager(
 	}
 
 	if (parsed.continue) {
+		if (typeof parsed.continue === "string") {
+			const name = parsed.continue;
+			const localSessions = await SessionManager.list(cwd, sessionDir);
+			const nameMatches = localSessions.filter((s) => s.name === name);
+			if (nameMatches.length >= 1) {
+				return SessionManager.open(nameMatches[0].path, sessionDir);
+			}
+			// No session with that name — create a new one and name it
+			const sm = SessionManager.create(cwd, sessionDir);
+			sm.appendSessionInfo(name);
+			return sm;
+		}
 		return SessionManager.continueRecent(cwd, sessionDir);
 	}
 

@@ -16,7 +16,7 @@ export interface Args {
 	systemPrompt?: string;
 	appendSystemPrompt?: string[];
 	thinking?: ThinkingLevel;
-	continue?: boolean;
+	continue?: string | true;
 	resume?: boolean;
 	help?: boolean;
 	version?: boolean;
@@ -77,7 +77,13 @@ export function parseArgs(args: string[]): Args {
 				result.mode = mode;
 			}
 		} else if (arg === "--continue" || arg === "-c") {
-			result.continue = true;
+			const next = args[i + 1];
+			if (next !== undefined && !next.startsWith("-") && !next.startsWith("@")) {
+				result.continue = next;
+				i++;
+			} else {
+				result.continue = true;
+			}
 		} else if (arg === "--resume" || arg === "-r") {
 			result.resume = true;
 		} else if (arg === "--provider" && i + 1 < args.length) {
@@ -221,7 +227,7 @@ ${chalk.bold("Options:")}
   --append-system-prompt <text>  Append text or file contents to the system prompt (can be used multiple times)
   --mode <mode>                  Output mode: text (default), json, or rpc
   --print, -p                    Non-interactive mode: process prompt and exit
-  --continue, -c                 Continue previous session
+  --continue, -c [name]          Continue previous session (or named session, creating if new)
   --resume, -r                   Select a session to resume
   --session <path|id>            Use specific session file or partial UUID
   --fork <path|id>               Fork specific session file or partial UUID into a new session
